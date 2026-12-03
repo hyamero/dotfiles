@@ -6,7 +6,9 @@ theme = Github Dark Colorblind
 # Needs full opacity — desktop blur showing through fights the nebula.
 custom-shader = shaders/galaxy.glsl
 custom-shader = shaders/caret.glsl
-custom-shader-animation = false
+# The cursor trail needs frames after the cursor stops moving; galaxy.glsl is
+# kept still and cheap because this loop re-runs it every frame while focused.
+custom-shader-animation = true
 
 font-family = VictorMono NFM
 font-size = 14

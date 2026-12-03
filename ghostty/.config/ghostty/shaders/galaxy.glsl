@@ -30,7 +30,10 @@
 #define FLIP_Y          0
 #define VOID_DEPTH      0.50   // how far the empty regions darken the background
 #define CENTER_SHADE    0.50   // black tint over the middle, for legibility
-#define DRIFT_SPEED     0.009  // how fast the clouds churn
+// Both 0 = a still sky. The caret trail keeps Ghostty's animation loop running,
+// so anything time-driven here would move on every frame.
+#define DRIFT_SPEED     0.0    // how fast the clouds churn (was 0.009)
+#define TWINKLE         0.0    // star shimmer depth (was 1.0)
 #define BASE_TINT vec3(0.005, 0.002, 0.012)  // barely-there wash; keep low for deep blacks
 
 float hash21(vec2 p) {
@@ -50,16 +53,18 @@ float vnoise(vec2 p) {
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
-// Normalised to ~0..1; the amplitudes sum to 0.96875, so divide it back out.
+// Normalised to ~0..1; the amplitudes sum to 0.9375, so divide it back out.
+// Four octaves, not five: the shader still runs every frame for the caret
+// trail, and the fifth octave was below what the filaments already add.
 float fbm(vec2 p) {
     float sum = 0.0;
     float amp = 0.5;
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 4; i++) {
         sum += amp * vnoise(p);
         p = p * 2.03 + 17.1;
         amp *= 0.5;
     }
-    return sum * 1.0323;
+    return sum * 1.0667;
 }
 
 // A seed that changes once a day. iDate is (year, month, day, seconds-in-day);
@@ -88,7 +93,7 @@ float stars(vec2 p) {
     float phase = hash21(cell + 11.3) * 6.2831853;
     float rate  = 0.8 + 1.6 * hash21(cell + 19.7);
     float mag   = 0.45 + 0.55 * hash21(cell + 29.1);
-    float twinkle = 0.55 + 0.45 * sin(iTime * rate + phase);
+    float twinkle = 0.55 + 0.45 * TWINKLE * sin(iTime * rate + phase);
 
     return smoothstep(0.12, 0.0, d) * twinkle * mag;
 }
