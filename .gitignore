@@ -29,4 +29,3 @@ agents/.agents/skills/*
 !agents/.agents/skills/herdr/
 !agents/.agents/skills/improve-codebase-architecture/
 !agents/.agents/skills/linear-ticket-workflow/
-!agents/.agents/skills/release-notes/
