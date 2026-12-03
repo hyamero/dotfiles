@@ -26,7 +26,7 @@ file, this file wins.
 Every pane you open goes in one tab of your own, created unfocused, however many
 panes it needs. My current tab stays as it is.
 
-1. **First pane:** `herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd <path> --label "<repo>: <purpose>" --no-focus`
+1. **First pane:** `herdr tab create --workspace <your workspace_id> --cwd <path> --label "<repo>: <purpose>" --no-focus`
    → `.result.tab.tab_id`, `.result.root_pane.pane_id`. Use the root pane first.
    Reuse the tab all session; if `herdr tab list` no longer shows it, create
    another.
@@ -69,8 +69,34 @@ Create, rename, list, and remove are verified; `--base` and `open` come from
 - `herdr worktree list --cwd <repo>` shows checkouts and their workspaces;
   `herdr worktree open --cwd <repo> --branch <name>` reopens one.
 - `herdr worktree remove --workspace <workspace_id>` deletes the checkout and
-  closes the workspace; the branch survives. Delete the branch with git once
-  it's merged or I say so.
+  closes the workspace, killing every pane in it; the branch survives. Delete
+  the branch with git once it's merged or I say so.
+
+### Handing yourself off into a new worktree
+
+Right after `worktree create`, move this session into it, so the work happens
+in the worktree's workspace and not just alongside it:
+
+1. `EnterWorktree` with `path` = `.result.worktree.path`. If it refuses, stop
+   here: leave your pane where it is and tell me.
+2. `herdr pane current` → note `focused` and your current `workspace_id` and
+   `tab_id` (needed to come back).
+3. `herdr pane move "$HERDR_PANE_ID" --tab <new tab_id> --split right --target-pane <root_pane_id>`,
+   with `--focus` if your pane was focused, else `--no-focus`.
+4. `herdr pane close <root_pane_id>` (herdr's spare shell), then rename the tab.
+
+Verified traps:
+
+- **The pane gets a new ID, but the old one keeps resolving to it**, so
+  `$HERDR_PANE_ID` and herdr's status hook keep working.
+- **`$HERDR_WORKSPACE_ID` goes stale**: it still names the old workspace. Take
+  the workspace from `herdr pane current` from then on.
+- **A tab or workspace closes itself when its last pane moves out**, so your
+  old tab may be gone; come back with `--new-tab` rather than `--tab`.
+
+To leave: `ExitWorktree` with `keep`, then
+`herdr pane move "$HERDR_PANE_ID" --new-tab --workspace <original workspace_id> --label "<repo>: <purpose>"`.
+Do this before any `worktree remove`, which would otherwise kill this session.
 - `--force` (discards changes) and `--trust-repository` need my OK.
 
 ## Sibling agents

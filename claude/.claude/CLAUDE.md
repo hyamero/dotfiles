@@ -28,7 +28,9 @@ for agents, and herdr owns your terminal work:
 - **Long-running processes** (dev servers, watchers, builds, tails) run in herdr
   panes I can see, not background shells.
 - **Worktrees** are created with `herdr worktree`, not `git worktree add` or
-  `EnterWorktree`, so herdr tracks them.
+  `EnterWorktree` with a `name`, so herdr tracks them. Then hand yourself off
+  into the new worktree (steps in herdr.md) rather than working from the
+  original checkout.
 - **Sibling agents** (full Claude sessions in a worktree) need my OK first: each
   spends real tokens.
 - **Notify me** when a task that ran for minutes finishes:
