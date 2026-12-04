@@ -59,13 +59,15 @@ Verified traps:
 Create, rename, list, and remove are verified; `--base` and `open` come from
 `herdr worktree` usage.
 
-- `herdr worktree create --cwd <repo> --branch <type>/<name> --label "<repo>: <name>" --no-focus`
+- `herdr worktree create --cwd <repo> --branch <type>/<name> --label "<name>" --no-focus`
   (`--base <ref>` to start from something other than `HEAD`) creates a **new
   workspace** at `~/.herdr/worktrees/<repo>/<branch-slug>` with one tab and a
   shell pane → `.result.workspace.workspace_id`, `.result.tab.tab_id`,
   `.result.root_pane.pane_id`.
 - Its tab arrives labeled `1`: rename it and label its panes as above. Work for
   the worktree stays in its workspace.
+- Worktree workspace and tab labels drop the `<repo>:` prefix (the sidebar
+  already nests a worktree under its repo): `REF-1681`, not `referenta: REF-1681`.
 - `herdr worktree list --cwd <repo>` shows checkouts and their workspaces;
   `herdr worktree open --cwd <repo> --branch <name>` reopens one.
 - `herdr worktree remove --workspace <workspace_id>` deletes the checkout and
