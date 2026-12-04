@@ -28,11 +28,11 @@ for agents, and herdr owns your terminal work:
 - **Long-running processes** (dev servers, watchers, builds, tails) run in herdr
   panes I can see, not background shells.
 - **Worktrees** are created with `herdr worktree`, not `git worktree add` or
-  `EnterWorktree` with a `name`, so herdr tracks them. Then hand yourself off
-  into the new worktree (steps in herdr.md) rather than working from the
-  original checkout.
-- **Sibling agents** (full Claude sessions in a worktree) need my OK first: each
-  spends real tokens.
+  `EnterWorktree` with a `name`, so herdr tracks them. Don't move yourself into
+  it: start a Claude session in the worktree, forward it the task (steps in
+  herdr.md), and stay in the original checkout so our conversation continues.
+- **Sibling agents** (extra Claude sessions beyond the one a worktree's task is
+  forwarded to) need my OK first: each spends real tokens.
 - **Notify me** when a task that ran for minutes finishes:
   `herdr notification show "<title>" --body "<one line>" --sound done`.
   A hook already notifies me when you're blocked on my input (a question, a

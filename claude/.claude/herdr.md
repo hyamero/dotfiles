@@ -72,38 +72,36 @@ Create, rename, list, and remove are verified; `--base` and `open` come from
   closes the workspace, killing every pane in it; the branch survives. Delete
   the branch with git once it's merged or I say so.
 
-### Handing yourself off into a new worktree
-
-Right after `worktree create`, move this session into it, so the work happens
-in the worktree's workspace and not just alongside it:
-
-1. `EnterWorktree` with `path` = `.result.worktree.path`. If it refuses, stop
-   here: leave your pane where it is and tell me.
-2. `herdr pane current` → note `focused` and your current `workspace_id` and
-   `tab_id` (needed to come back).
-3. `herdr pane move "$HERDR_PANE_ID" --tab <new tab_id> --split right --target-pane <root_pane_id>`,
-   with `--focus` if your pane was focused, else `--no-focus`.
-4. `herdr pane close <root_pane_id>` (herdr's spare shell), then rename the tab.
-
-Verified traps:
-
-- **The pane gets a new ID, but the old one keeps resolving to it**, so
-  `$HERDR_PANE_ID` and herdr's status hook keep working.
-- **`$HERDR_WORKSPACE_ID` goes stale**: it still names the old workspace. Take
-  the workspace from `herdr pane current` from then on.
-- **A tab or workspace closes itself when its last pane moves out**, so your
-  old tab may be gone; come back with `--new-tab` rather than `--tab`.
-
-To leave: `ExitWorktree` with `keep`, then
-`herdr pane move "$HERDR_PANE_ID" --new-tab --workspace <original workspace_id> --label "<repo>: <purpose>"`.
-Do this before any `worktree remove`, which would otherwise kill this session.
 - `--force` (discards changes) and `--trust-repository` need my OK.
+
+### Forwarding the task to a session in the new worktree
+
+This session stays where it is, in the original checkout, and keeps talking to
+me. The work moves to a fresh Claude session in the worktree:
+
+1. Write the forwarded prompt to a file in your scratchpad: my request
+   verbatim, then whatever this conversation settled that the new session
+   can't rediscover (decisions, ticket, branch name, files already read). Say
+   it already runs in its worktree, so it must not create another.
+2. `herdr agent start <branch-slug> --kind claude --pane <root_pane_id> --timeout 60000`
+   in the worktree's root pane.
+3. `herdr agent prompt <root_pane_id> "$(cat <prompt file>)"` without `--wait`:
+   fire and forget, the session runs on its own.
+4. Rename the worktree's tab and pane, then tell me the workspace label and
+   pane id, and return to our conversation. Don't watch, steer, or read the
+   session's output unless I ask.
+
+Unverified: whether a multi-line `agent prompt` arrives as one message. Check
+with `herdr agent read <root_pane_id> --source visible --lines 40` the first
+few times; if the text was split, collapse it to one paragraph.
+
+`worktree remove` kills the forwarded session with its workspace: only after
+its work is merged or I say so.
 
 ## Sibling agents
 
-After I approve: create a worktree as above, then
-`herdr agent start <name> --kind claude --pane <root_pane_id> --timeout 60000`
-in its root pane.
+After I approve: create a worktree and start the agent in it as in the
+forwarding steps above.
 
 - Target agents by `pane_id` (`w3:p1`) or live name; `agent read` rejects the
   session UUID from `agent list` as `agent_not_found`.
