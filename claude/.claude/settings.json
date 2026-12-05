@@ -13,19 +13,6 @@
       "Bash(rex config check *)",
       "Bash(rex server status *)"
     ],
-    "ask": [
-      "Bash(git push *--force*)",
-      "Bash(git push -f*)",
-      "Bash(git push * -f*)",
-      "Bash(git push *--mirror*)",
-      "Bash(git push *--delete*)",
-      "Bash(git push * -d *)",
-      "Bash(git push *--prune*)",
-      "Bash(git push *--receive-pack*)",
-      "Bash(git push *--exec*)",
-      "Bash(git push * +*)",
-      "Bash(git push * :*)"
-    ],
     "defaultMode": "auto"
   },
   "skillOverrides": {
@@ -79,8 +66,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"$HOME/.claude/hooks/allow-safe-push.sh\"; [ -x \"$f\" ] || exit 0; exec \"$f\"",
-            "if": "Bash(git push*)"
+            "command": "f=\"$HOME/.claude/hooks/allow-safe-push.sh\"; [ -x \"$f\" ] || exit 0; exec \"$f\""
           }
         ]
       },

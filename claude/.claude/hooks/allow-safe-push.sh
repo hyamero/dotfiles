@@ -1,16 +1,42 @@
 #!/usr/bin/env bash
-# PreToolUse (Bash): auto-approve plain pushes to origin, so a yes in chat isn't
-# followed by a permission dialog. "Plain" means the checked-out branch to its
-# same-named branch on origin and nothing else. Approves by allowlisting parsed
-# argv rather than pattern-matching flags: git accepts bundled short flags (-uf)
-# and abbreviated long options (--mir), which permission-rule globs can't cover.
-# Anything not approved here gets no decision and takes the normal permission
-# flow (ask rules, auto-mode classifier).
+# PreToolUse (Bash): force a permission prompt for history-rewriting or
+# ref-deleting pushes, and auto-approve plain pushes to origin so a yes in chat
+# isn't followed by a dialog. "Plain" means the checked-out branch to its
+# same-named branch on origin and nothing else. Works on parsed argv because
+# permission-rule globs read * literally, and git accepts bundled short flags
+# (-uf) and abbreviated long options (--mir) that no pattern would cover.
+# Anything else gets no decision and takes the auto-mode classifier.
 command -v jq >/dev/null || exit 0
 
 input="$(cat)"
 cmd="$(jq -r '.tool_input.command // empty' <<<"$input")"
 cwd="$(jq -r '.cwd // empty' <<<"$input")"
+
+decide() {
+  jq -n --arg d "$1" --arg r "$2" '{hookSpecificOutput: {hookEventName: "PreToolUse",
+    permissionDecision: $d, permissionDecisionReason: $r}}'
+  exit 0
+}
+
+# Ask pass: runs on compound commands too (git add && git push -f). Splits on
+# shell separators, finds "git ... push" in each segment and inspects what
+# follows. Erring toward a prompt is fine here; a missed force push is not.
+while IFS= read -r seg; do
+  read -ra t <<<"$seg"
+  git=0 push=0
+  for tok in "${t[@]}"; do
+    tok="${tok//[\"\']/}"
+    if [ "$git" = 0 ]; then [ "$tok" = git ] && git=1
+    elif [ "$push" = 0 ]; then [ "$tok" = push ] && push=1
+    else
+      case "$tok" in
+        -u | --set-upstream | -v | --verbose | -q | --quiet | -n | --dry-run | --tags | --follow-tags) ;;
+        -*) decide ask "git push with option $tok" ;;
+        +* | *:*) decide ask "git push refspec $tok can force or delete" ;;
+      esac
+    fi
+  done
+done < <(tr ';&|()`' '\n\n\n\n\n\n' <<<"$cmd")
 
 # One simple command only: no chaining, substitution, redirection or newlines.
 case "$cmd" in *[\;\&\|\`\$\<\>\(\)\\\"\'\{\}]* | *$'\n'*) exit 0 ;; esac
@@ -55,5 +81,4 @@ case "$refspec" in
   *) exit 0 ;;
 esac
 
-jq -n '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "allow",
-  permissionDecisionReason: "plain push to origin (allow-safe-push.sh)"}}'
+decide allow "plain push to origin (allow-safe-push.sh)"
