@@ -1,4 +1,4 @@
-# Nested shells (herdr panes, tmux) re-run the prepends below; keep PATH unique.
+# Nested shells (Rex panes, tmux) re-run the prepends below; keep PATH unique.
 typeset -U path PATH
 
 # Non-login shells skip .zprofile, so make sure brew is on PATH before

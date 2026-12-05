@@ -4,24 +4,10 @@ set -euo pipefail
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PACKAGES=(zsh git claude codex agents)
 
-# herdr's prefix key differs per platform and its config has no include or
-# conditional support, so the two variants ship as separate stow packages.
-# Both provide .config/herdr/config.toml, so exactly one may be stowed.
-# Ghostty has no Linux build to run under WSL, so it's macOS-only too.
+# Ghostty has no Linux build to run under WSL, and the Rex keybinds are all
+# cmd-based, so both are macOS-only.
 if [ "$(uname -s)" = "Darwin" ]; then
-  PACKAGES+=(herdr ghostty)
-else
-  PACKAGES+=(herdr-linux)
-fi
-
-# The two variants must stay identical apart from the prefix line -- compare
-# them with comments, blanks and the prefix stripped out.
-# Direct cmd nav is macOS-only (see herdr config), so skip it when comparing.
-herdr_body() { grep -vE '^[[:space:]]*(#|$)' "$1" | grep -v '^prefix = ' | grep -v '"cmd+'; }
-if ! diff <(herdr_body "$DOTFILES_DIR/herdr/.config/herdr/config.toml") \
-          <(herdr_body "$DOTFILES_DIR/herdr-linux/.config/herdr/config.toml") >/dev/null; then
-  echo "warning: herdr and herdr-linux config.toml have drifted apart" >&2
-  echo "         (they must differ only in [keys] prefix and the macOS-only cmd nav)" >&2
+  PACKAGES+=(rex ghostty)
 fi
 
 # 1. Homebrew. Install prefix differs per platform: /opt/homebrew on Apple
@@ -86,9 +72,9 @@ backup_conflicts() {
 }
 
 # Pre-create so stow links files into these rather than folding the whole dir
-# into the repo, where herdr would then drop its untracked hook script and its
-# runtime state (logs, sockets, session.json), and git its credentials file.
-mkdir -p "$HOME/.claude/hooks" "$HOME/.codex" "$HOME/.config/herdr" "$HOME/.config/git"
+# into the repo, where Rex would then drop its runtime state and git its
+# credentials file.
+mkdir -p "$HOME/.claude/hooks" "$HOME/.codex" "$HOME/.config/rex" "$HOME/.config/git"
 
 for pkg in "${PACKAGES[@]}"; do
   backup_conflicts "$pkg"

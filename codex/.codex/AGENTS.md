@@ -2,13 +2,13 @@
 
 ## Terminal workflow
 
-- I use Ghostty with Herdr to manage terminal panes, Git worktrees, and coding agents.
-- When I ask you to inspect or coordinate work in Herdr, load the Herdr skill, verify `HERDR_ENV=1`, and check the installed CLI help for the relevant command group.
-- When I ask what another agent is working on, use Herdr to identify its pane, confirm its worktree and branch, and read its status or recent output. Keep the inspection read-only and preserve my focus.
+- I use Rex, a terminal multiplexer, to manage sessions, tabs, panes, and coding agents.
+- When I ask you to inspect or coordinate work in Rex, load the Rex skill, verify `REX_BLOCK` is set, and check the installed CLI help for the relevant command.
+- When I ask what another agent is working on, use Rex to identify its pane, confirm its worktree and branch, and read its recent output with `rex capture`. Keep the inspection read-only and preserve my focus.
 - Before editing in a shared worktree, check its branch and working tree status. If another agent is working on the same files, surface the overlap before editing. Start agents and send prompts only when I ask.
-- When running inside Herdr, run long-lived commands such as dev servers, watchers, builds, and log tails in one labeled Herdr tab per session. Create the tab without shifting my focus, reuse it, and label its panes by what they run. Check whether another agent is already running the same job first.
-- When I ask for a worktree and you are running inside Herdr, create it through `herdr worktree` so it is tracked in Herdr. Follow the repository's rules for the base branch.
-- When a task that took several minutes finishes inside Herdr, send a single completion notification with `herdr notification show "<title>" --body "<one-line summary>" --sound done`.
+- When running inside Rex, run long-lived commands such as dev servers, watchers, builds, and log tails in one labeled Rex tab per session. Create the tab with `--focus=false`, reuse it, and label its panes by what they run. Check whether another agent is already running the same job first.
+- When I ask for a worktree, create it with `git worktree add`. Follow the repository's rules for the base branch.
+- When a task that took several minutes finishes, send a single macOS notification with `osascript -e 'display notification "<one-line summary>" with title "<title>" sound name "Glass"'`.
 
 ## Git workflow
 

@@ -36,9 +36,7 @@ esac
 [ -n "$project" ] && title="$title · $project"
 body="${body:0:200}"
 
-if [ "${HERDR_ENV:-}" = "1" ] && command -v herdr >/dev/null; then
-  herdr notification show "$title" --body "$body" --sound request >/dev/null
-elif [ "$(uname -s)" = "Darwin" ]; then
+if [ "$(uname -s)" = "Darwin" ]; then
   # Pass text as argv so quotes in the message can't break the AppleScript.
   osascript -e 'on run a' -e 'display notification (item 2 of a) with title (item 1 of a) sound name "Glass"' -e 'end run' "$title" "$body"
 fi

@@ -1,7 +1,7 @@
 # dotfiles
 
 GNU Stow–managed dotfiles, shared between a **Mac** and a **WSL (Ubuntu)** box.
-Each top-level dir (`zsh/`, `git/`, `claude/`, `codex/`, `agents/`, `herdr/`, `herdr-linux/`, `ghostty/`)
+Each top-level dir (`zsh/`, `git/`, `claude/`, `codex/`, `agents/`, `rex/`, `ghostty/`)
 is a stow *package* mirroring `$HOME`; stow symlinks its contents into place.
 See README.md for install; the gotchas below cover the cross-platform details.
 
@@ -25,11 +25,12 @@ See README.md for install; the gotchas below cover the cross-platform details.
   *formulae* (`tailscale`), which a dump likewise flattens into `Brewfile`;
   move those back too, or WSL installs a Tailscale daemon it never uses.
   Linux also refuses untrusted third-party taps until `brew trust <tap>` is run.
-- **`settings.json` hooks must tolerate a missing target.** herdr's
-  `herdr-agent-state.sh` is an untracked, machine-local file, so its hook is
-  wrapped in `[ -f … ] && … || true`; drop the guard and every session on the
-  other machine fires a failing hook. `statusline.sh` is tracked (claude
-  package) but keeps its guard, so a half-stowed setup still starts cleanly.
+- **`settings.json` hooks must tolerate a missing target.** A hook that runs
+  a machine-local script or a tool missing on the other box (`rex`,
+  `moshi-hook`) is wrapped in `command -v … || true` or `[ -f … ] && … || true`;
+  drop the guard and every session on the other machine fires a failing hook.
+  `statusline.sh` is tracked (claude package) but keeps its guard, so a
+  half-stowed setup still starts cleanly.
 - **`settings.json` is in a public repo, and `autoMode` can only live there.**
   Claude Code reads `autoMode` solely from `~/.claude/settings.json` (not
   project settings), which is this repo's tracked file. Keep its entries
@@ -59,33 +60,17 @@ See README.md for install; the gotchas below cover the cross-platform details.
   directory symlink (e.g. `~/.agents/skills`) are real files reached *through*
   the link; a naive `[ -e ] && [ ! -L ]` backup renames repo files. The
   `! [ "$target" -ef <repo file> ]` check skips already-stowed paths.
-- **`herdr integration install claude` appends a duplicate hook.** It writes
-  `~/.claude/hooks/herdr-agent-state.sh` (untracked, herdr-managed — that part is
-  fine) and then "ensures" a `SessionStart` hook in `settings.json` with a
-  *hardcoded absolute path*. It does not recognise the guarded hook already
-  tracked there, so you end up with two. `settings.json` is a symlink into this
-  repo, so that lands as a repo diff: `git checkout -- claude/.claude/settings.json`
-  after running it. Same trap for any installer offering to edit a shell profile
-  (the bun installer appends a duplicate `BUN_INSTALL` block to `.zshrc`) —
-  check `git status` in this repo after running one.
-- **herdr's prefix key is platform-split across two stow packages.** `herdr`
-  (macOS, `§`) and `herdr-linux` (`` ` ``) both provide
-  `.config/herdr/config.toml`, so exactly one is stowed — `install.sh` picks by
-  `uname -s`. herdr's config has no include or conditional support and `prefix`
-  rejects an array, hence the duplication. **Any other change must be made in
-  both files**; install.sh warns when they drift apart in anything but the
-  prefix line. Note a TOML parse error silently drops herdr to *all* defaults
-  rather than failing loudly — run `herdr config check` after editing, and
-  `herdr server reload-config` to apply without restarting the session.
-- **Herdr rewrites its own `config.toml`** (theme picker, onboarding flag), so a
-  write that replaces the file rather than editing in place would drop the stow
-  symlink. After changing herdr settings in the TUI, `ls -la
-  ~/.config/herdr/config.toml` should still be a symlink; if it's a real file,
-  move it back into `herdr/.config/herdr/` and `stow -t "$HOME" --restow herdr`.
-  Only `config.toml` is tracked — logs, sockets, and `session.json` stay local.
-  `~/.config/herdr` must be a real directory: install.sh pre-creates it, because
-  a stow-folded one would put that runtime state inside the repo (`.gitignore`
-  covers it as a backstop).
+- **Installers edit tracked files through the symlinks.** `settings.json` and
+  the shell profiles are symlinks into this repo, so an installer that "ensures"
+  a hook or appends a `PATH` block (`rex skill setup`, the bun installer's
+  duplicate `BUN_INSTALL` block in `.zshrc`) lands as a repo diff. Check
+  `git status` in this repo after running one, and drop duplicates or hardcoded
+  absolute paths before committing.
+- **Rex config is `rex/.config/rex/init.lua`, macOS only.** Every binding is
+  cmd-based, so install.sh stows `rex` only on Darwin. `~/.config/rex` must be
+  a real directory (install.sh pre-creates it) so Rex's runtime state never
+  lands in the repo. After editing, run `rex config check` and then
+  `rex config reload` to apply it to the running server.
 - **Codex manages its live config locally.** Stow links only `~/.codex/AGENTS.md` from the `codex` package. The installer seeds `~/.codex/config.toml` from the portable `codex-config.toml` on first install. Keep authentication, project trust, plugin state, and desktop-generated settings in the local Codex directory.
 - **Stow links every file in a package, tracked or not.** A stray `*.bak` or
   `*.pre-stow` next to a config gets linked into `$HOME`. `claude/` has a

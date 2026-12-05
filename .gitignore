@@ -7,14 +7,9 @@ docs/superpowers/
 # Codex runtime files stay local. Stow manages the global instructions only.
 codex/.codex/*
 !codex/.codex/AGENTS.md
-# herdr-managed; lands here only if ~/.claude/hooks was stow-folded
-claude/.claude/hooks/herdr-agent-state.sh
-# herdr runtime state (logs, sockets, session.json); lands here only if
-# ~/.config/herdr was stow-folded
-herdr/.config/herdr/*
-!herdr/.config/herdr/config.toml
-herdr-linux/.config/herdr/*
-!herdr-linux/.config/herdr/config.toml
+# Rex runtime state; lands here only if ~/.config/rex was stow-folded
+rex/.config/rex/*
+!rex/.config/rex/init.lua
 
 # Per-machine skills-CLI state: it lists the local skills too.
 agents/.agents/.skill-lock.json
@@ -26,6 +21,5 @@ agents/.agents/skills/*
 !agents/.agents/skills/frontend-design/
 !agents/.agents/skills/grill-me/
 !agents/.agents/skills/grill-with-docs/
-!agents/.agents/skills/herdr/
 !agents/.agents/skills/improve-codebase-architecture/
 !agents/.agents/skills/linear-ticket-workflow/

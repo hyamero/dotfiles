@@ -1,0 +1,43 @@
+-- Migrated from Herdr (~/.config/herdr/config.toml) and Ghostty (~/.config/ghostty/config).
+-- cmd+k keeps Rex's session picker (by choice); Herdr's cmd+k previous_workspace is not migrated.
+
+-- Herdr
+rex.bind("cmd+l", "client.tab.next")
+rex.bind("cmd+j", "session.next")
+
+-- Ghostty
+rex.bind("cmd+r", "client.config.reload")
+rex.bind("cmd+f", "client.window.fullscreen.toggle")
+rex.bind("cmd+left", "client.tab.previous")
+rex.bind("cmd+right", "client.tab.next")
+
+-- cmd+b prefix (tmux-like)
+rex.bind("cmd+b>cmd+b", "pane.send_key", { key = "cmd+b" })
+rex.bind("cmd+b>x", "pane.close")
+rex.bind("cmd+b>c", "client.tab.new")
+rex.bind("cmd+b>n", "client.window.new")
+rex.bind("cmd+b>f", "client.window.fullscreen.toggle")
+
+rex.bind("cmd+b>1", "client.tab.goto", { index = 1 })
+rex.bind("cmd+b>2", "client.tab.goto", { index = 2 })
+rex.bind("cmd+b>3", "client.tab.goto", { index = 3 })
+rex.bind("cmd+b>4", "client.tab.goto", { index = 4 })
+rex.bind("cmd+b>5", "client.tab.goto", { index = 5 })
+rex.bind("cmd+b>6", "client.tab.goto", { index = 6 })
+rex.bind("cmd+b>7", "client.tab.goto", { index = 7 })
+rex.bind("cmd+b>8", "client.tab.goto", { index = 8 })
+rex.bind("cmd+b>9", "client.tab.goto", { index = 9 })
+
+rex.bind("cmd+b>\\", "pane.split", { direction = "right" })
+rex.bind("cmd+b>-", "pane.split", { direction = "down" })
+rex.bind("cmd+b>e", "pane.balance")
+rex.bind("cmd+b>z", "pane.zoom")
+
+rex.bind("cmd+b>h", "pane.focus", { direction = "left" })
+rex.bind("cmd+b>j", "pane.focus", { direction = "down" })
+rex.bind("cmd+b>k", "pane.focus", { direction = "up" })
+rex.bind("cmd+b>l", "pane.focus", { direction = "right" })
+rex.bind("cmd+b>left", "pane.focus", { direction = "left" })
+rex.bind("cmd+b>down", "pane.focus", { direction = "down" })
+rex.bind("cmd+b>up", "pane.focus", { direction = "up" })
+rex.bind("cmd+b>right", "pane.focus", { direction = "right" })

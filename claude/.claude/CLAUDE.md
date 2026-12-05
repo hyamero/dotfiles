@@ -18,22 +18,22 @@ overrides this section.
 
 Comment only the non-obvious *why*, concisely.
 
-# Herdr
+# Rex
 
-When `$HERDR_ENV` is `1`, you run inside herdr, my terminal workspace manager
-for agents, and herdr owns your terminal work:
+When `$REX_BLOCK` is set, you run inside Rex, my terminal multiplexer, and Rex
+owns your terminal work:
 
-- **Read `~/.claude/herdr.md` before your first `herdr` command** of a session.
-  It holds the command lookup, layout rules, and verified traps.
-- **Long-running processes** (dev servers, watchers, builds, tails) run in herdr
-  panes I can see, not background shells.
-- **Worktrees** are created with `herdr worktree`, not `git worktree add` or
-  `EnterWorktree` with a `name`, so herdr tracks them. Don't move yourself into
-  it: start a Claude session in the worktree, forward it the task (steps in
-  herdr.md), and stay in the original checkout so our conversation continues.
+- **Load the `rex` skill before your first `rex` command** of a session. It
+  prints the guide for the installed CLI version.
+- **Long-running processes** (dev servers, watchers, builds, tails) run in Rex
+  tabs or panes I can see, opened with `--focus=false`, not background shells.
+- **Worktrees** are created with `git worktree add`, not `EnterWorktree` with a
+  `name`. Don't move yourself into it: start a Claude session there in a new
+  Rex tab (`--focus=false`), hand it the task, and stay in the original
+  checkout so our conversation continues.
 - **Sibling agents** (extra Claude sessions beyond the one a worktree's task is
-  forwarded to) need my OK first: each spends real tokens.
+  handed to) need my OK first: each spends real tokens.
 - **Notify me** when a task that ran for minutes finishes:
-  `herdr notification show "<title>" --body "<one line>" --sound done`.
+  `osascript -e 'display notification "<one line>" with title "<title>" sound name "Glass"'`.
   A hook already notifies me when you're blocked on my input (a question, a
   permission prompt, an idle turn), so don't send a second one for that.

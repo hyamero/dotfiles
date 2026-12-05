@@ -6,14 +6,12 @@
   "permissions": {
     "allow": [
       "Bash(gh pr create *)",
-      "Bash(herdr pane read *)",
-      "Bash(herdr pane wait-output *)",
-      "Bash(herdr pane current *)",
-      "Bash(herdr agent list *)",
-      "Bash(herdr tab list *)",
-      "Bash(herdr pane list *)",
-      "Bash(herdr config check *)",
-      "Bash(herdr worktree list *)"
+      "Bash(rex capture *)",
+      "Bash(rex ls *)",
+      "Bash(rex whoami *)",
+      "Bash(rex keymap *)",
+      "Bash(rex config check *)",
+      "Bash(rex server status *)"
     ],
     "ask": [
       "Bash(git push *--force*)",
@@ -161,16 +159,6 @@
     ],
     "SessionStart": [
       {
-        "matcher": "*",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "[ -f \"$HOME/.claude/hooks/herdr-agent-state.sh\" ] && bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session || true",
-            "timeout": 10
-          }
-        ]
-      },
-      {
         "hooks": [
           {
             "type": "command",
@@ -264,7 +252,7 @@
       "$defaults",
       "Source control: github.com/hyamero (personal; includes the public hyamero/dotfiles repo) and my work GitHub org — repos under both are trusted push destinations",
       "Key internal services: Vercel (incl. ai-gateway.vercel.sh), hosted Supabase, Linear (linear.app)",
-      "Org-specific CLIs: herdr (terminal workspace manager for AI agents — panes, agents, notifications); routine on this machine"
+      "Org-specific CLIs: rex (terminal multiplexer — sessions, tabs, panes, server); routine on this machine"
     ]
   },
   "voiceEnabled": true,
