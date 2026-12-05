@@ -16,7 +16,20 @@ overrides this section.
 
 # Code comments
 
-Comment only the non-obvious *why*, concisely.
+Code over comments. Before writing one, rename, extract a named function or
+constant, or encode the rule in a type or test.
+
+- **Keep** only a *why* the code can't show, in one or two lines: a platform,
+  library or vendor quirk, a spec rule (Markdown, SQL), a ticket-backed
+  decision, or the contract of an exported API.
+- **Never** narrate what the code does, restate a name, log history ("was X",
+  "now Y"), or leave commented-out code.
+- **A comment explaining a surprise in our own code** means the code needs
+  reshaping. Fix the shape, or delete the comment and report the reshape.
+- **Lint and type suppressions** (`biome-ignore`, `eslint-disable`,
+  `@ts-expect-error`) need a fix, not a note. Keep one only for code we can't
+  change, and share it instead of copying it.
+- Touching code with a stale or narrating comment means fixing or deleting it.
 
 # Rex
 
