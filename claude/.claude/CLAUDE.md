@@ -1,3 +1,10 @@
+# Repo instructions
+
+`AGENTS.md` loads at startup only for the launch directory; another repo's
+loads only when a file in it is opened with Read, not via Bash or Edit. Before
+the first edit, commit, or other git action in a repo whose `AGENTS.md` isn't
+in context yet, read its root one and the one nearest the files you touch.
+
 # Git
 
 Conventional Commits name both branches and commits: `<type>` is `feat`, `fix`,
