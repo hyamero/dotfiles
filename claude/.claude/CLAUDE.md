@@ -46,7 +46,9 @@ owns your terminal work:
 - **Load the `rex` skill before your first `rex` command** of a session. It
   prints the guide for the installed CLI version.
 - **Long-running processes** (dev servers, watchers, builds, tails) run in Rex
-  tabs or panes I can see, opened with `--focus=false`, not background shells.
+  panes beside yours, not new tabs or background shells: the first splits
+  `$REX_BLOCK` to the right with `--ratio 35`, later ones split that pane
+  downward, all with `--focus=false`.
 - **Worktrees** are created with `git worktree add`, not `EnterWorktree` with a
   `name`. Don't move yourself into it: start a Claude session there in a new
   Rex tab (`--focus=false`), hand it the task, and stay in the original
