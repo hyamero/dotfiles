@@ -1,9 +1,7 @@
--- Migrated from Herdr (~/.config/herdr/config.toml) and Ghostty (~/.config/ghostty/config).
--- cmd+k keeps Rex's session picker (by choice); Herdr's cmd+k previous_workspace is not migrated.
-
 -- Herdr
-rex.bind("cmd+l", "client.tab.next")
-rex.bind("cmd+j", "session.next")
+rex.bind("cmd+j", "client.tab.next")
+rex.bind("cmd+k", "client.tab.previous")
+rex.bind("cmd+p", "session.switch")
 
 -- Ghostty
 rex.bind("cmd+r", "client.config.reload")
