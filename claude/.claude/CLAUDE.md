@@ -33,7 +33,8 @@ constant, or encode the rule in a type or test.
 
 - **Keep** only a *why* the code can't show, in one or two lines: a platform,
   library or vendor quirk, a spec rule (Markdown, SQL), a ticket-backed
-  decision, or the contract of an exported API.
+  decision, an issue or RFC link for a constraint the code can't express, or
+  the contract of an exported API. License headers stay as they are.
 - **Never** narrate what the code does, restate a name, log history ("was X",
   "now Y"), or leave commented-out code.
 - **A comment explaining a surprise in our own code** means the code needs
