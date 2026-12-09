@@ -20,6 +20,11 @@ overrides this section.
   covers opening the PR for that branch — don't ask a second time.
 - **Integrate:** into `dev`/`main` via PR; the description says what changed
   and why. Opening one without an approved push still needs a yes.
+- **Agent docs stay local:** specs, plans, design notes and other
+  agent-written working docs (such as `docs/superpowers/`) are never committed
+  or pushed. Ignore their path in the repo's `.gitignore`, or in
+  `.git/info/exclude` when the repo isn't mine. `AGENTS.md`, `CLAUDE.md` and
+  real project docs are committed as usual.
 
 # Code comments
 
