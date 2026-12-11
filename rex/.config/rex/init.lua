@@ -2,6 +2,10 @@
 rex.bind("cmd+j", "client.tab.next")
 rex.bind("cmd+k", "client.tab.previous")
 rex.bind("cmd+p", "session.switch")
+rex.bind("cmd+h", "pane.focus", { direction = "left" })
+rex.bind("cmd+l", "pane.focus", { direction = "right" })
+rex.unbind("cmd+alt+left")
+rex.unbind("cmd+alt+right")
 
 -- Ghostty
 rex.bind("cmd+r", "client.config.reload")
