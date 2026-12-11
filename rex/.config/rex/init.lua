@@ -2,8 +2,8 @@
 rex.bind("cmd+j", "client.tab.next")
 rex.bind("cmd+k", "client.tab.previous")
 rex.bind("cmd+p", "session.switch")
-rex.bind("cmd+h", "pane.focus", { direction = "left" })
-rex.bind("cmd+l", "pane.focus", { direction = "right" })
+rex.bind("cmd+h", "pane.focus_previous")
+rex.bind("cmd+l", "pane.focus_next")
 rex.unbind("cmd+alt+left")
 rex.unbind("cmd+alt+right")
 
