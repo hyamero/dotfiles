@@ -36,8 +36,22 @@ esac
 [ -n "$project" ] && title="$title · $project"
 body="${body:0:200}"
 
-if [ "$(uname -s)" = "Darwin" ]; then
-  # Pass text as argv so quotes in the message can't break the AppleScript.
-  osascript -e 'on run a' -e 'display notification (item 2 of a) with title (item 1 of a) sound name "Glass"' -e 'end run' "$title" "$body"
-fi
+case "$(uname -s)" in
+  Darwin)
+    # Pass text as argv so quotes in the message can't break the AppleScript.
+    osascript -e 'on run a' -e 'display notification (item 2 of a) with title (item 1 of a) sound name "Glass"' -e 'end run' "$title" "$body" ;;
+  MINGW* | MSYS* | CYGWIN*)
+    # Native Windows, where Claude Code runs hooks in Git Bash. A WinRT toast
+    # posted under Windows PowerShell's app id, which every install registers.
+    # Text goes through the environment so quotes can't break the script.
+    NOTIFY_TITLE="$title" NOTIFY_BODY="$body" powershell.exe -NoProfile -NonInteractive -Command '
+      $null = [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime]
+      $xml = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
+      $text = $xml.GetElementsByTagName("text")
+      $null = $text.Item(0).AppendChild($xml.CreateTextNode($env:NOTIFY_TITLE))
+      $null = $text.Item(1).AppendChild($xml.CreateTextNode($env:NOTIFY_BODY))
+      $app = "{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe"
+      [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($app).Show([Windows.UI.Notifications.ToastNotification]::new($xml))
+    ' >/dev/null 2>&1 ;;
+esac
 exit 0

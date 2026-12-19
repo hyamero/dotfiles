@@ -1,19 +1,24 @@
 # dotfiles
 
-GNU Stow–managed dotfiles, shared between a **Mac** and a **WSL (Ubuntu)** box.
+GNU Stow–managed dotfiles, shared between a **Mac**, a **WSL (Ubuntu)** box and
+a **native Windows** PC.
 Each top-level dir (`zsh/`, `git/`, `claude/`, `codex/`, `agents/`, `rex/`, `ghostty/`)
 is a stow *package* mirroring `$HOME`; stow symlinks its contents into place.
+On Windows, `install.ps1` links the tracked files of `git`, `claude`, `codex`
+and `agents` instead.
 See README.md for install; the gotchas below cover the cross-platform details.
 
 ## Critical gotchas
 
-- **Never commit an absolute `$HOME` path.** Two machines, two homes
-  (`/Users/hyamero` vs. `/home/hyamero`). Use `$HOME` in `settings.json` hook
-  commands, `~` in `.gitconfig`, `$HOME` in shell files. A hardcoded
-  `/Users/hyamero/...` silently breaks only on the other box. Two checks share
-  the pattern in `scripts/home-paths.sh`: the Claude hook `block-home-paths.sh`
-  (Edit/Write only) and a lefthook pre-commit hook that covers everything else.
-  The pre-commit hook exists only after `lefthook install` (install.sh runs it).
+- **Never commit an absolute `$HOME` path.** Three machines, three homes
+  (`/Users/hyamero`, `/home/hyamero`, and `C:\Users\hyamero`, which Git Bash
+  spells `/c/Users/hyamero`). Use `$HOME` in `settings.json` hook commands, `~`
+  in `.gitconfig`, `$HOME` in shell files. A hardcoded `/Users/hyamero/...`
+  silently breaks only on the other boxes. Two checks share the pattern in
+  `scripts/home-paths.sh`: the Claude hook `block-home-paths.sh` (Edit/Write
+  only) and a lefthook pre-commit hook that covers everything else. The
+  pre-commit hook exists only after `lefthook install` (install.sh and
+  install.ps1 run it).
 - **Homebrew's prefix differs per platform** (`/opt/homebrew` vs.
   `/home/linuxbrew/.linuxbrew`). `.zprofile`, `.zshrc` and `install.sh` each
   probe for both; don't collapse them back to one path. `.zshrc` needs its own
@@ -42,7 +47,7 @@ See README.md for install; the gotchas below cover the cross-platform details.
   out of the public repo so a fork can't commit as me. Credential helpers in particular embed an absolute `gh`
   path, so they must never land in the tracked file.
 - **Repo is NOT under `$HOME`** (`~/documents/projects/personal/dotfiles` on the
-  Mac, `~/projects/personal/dotfiles` on WSL).
+  Mac and on Windows, `~/projects/personal/dotfiles` on WSL).
   Every `stow` command MUST pass `-t "$HOME"`, e.g. `stow -t "$HOME" --restow claude`.
   Without it, stow targets the repo's parent dir.
 - **`~/.claude/skills` is untracked glue — never track it.** It's a real dir of
@@ -86,6 +91,19 @@ See README.md for install; the gotchas below cover the cross-platform details.
   config file, so `shaders/*.glsl` resolves through the stow symlink into the
   repo. Reload in-place with `⌘R`; `ghostty +validate-config` checks syntax but
   does NOT compile the GLSL — a broken shader fails silently at load.
+- **Windows has no stow: `install.ps1` links file by file.** Each tracked file
+  of `git`, `claude`, `codex` and `agents` gets its own symlink, which needs
+  Developer Mode (or an elevated shell); nothing is folded, so `~/.agents/skills`
+  stays a real dir and a new repo file needs a re-run. Skill glue in
+  `~/.claude/skills` is junctions there, not relative symlinks. `zsh`, `rex`
+  and `ghostty` are not linked.
+- **Claude Code on Windows runs hooks and the status line in Git Bash.** That is
+  why `settings.json` and the `.sh` hooks are shared unchanged: keep them POSIX
+  and keep `$HOME` (Git Bash sets it). Platform branches go on `uname -s`
+  (`Darwin`, `Linux`, `MINGW*`), as in `notify-blocked.sh`. `.gitattributes`
+  pins `*.sh` to LF so a Windows clone with `core.autocrlf=true` can't break
+  them. `install.ps1` must stay ASCII: Windows PowerShell 5.1 reads a BOM-less
+  script as ANSI.
 - **Claude plugins:** `claude-plugins.list` (generated from
   `~/.claude/plugins/installed_plugins.json`) is the tracked restore list;
   install.sh reinstalls from it. Do NOT read `settings.json`'s `enabledPlugins`

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # PreToolUse (Edit|Write|MultiEdit): refuse writes that put an absolute home
-# path into a file of the dotfiles repo. The repo is shared by a Mac and a WSL
-# box with different homes, so such a path silently breaks the other machine.
+# path into a file of the dotfiles repo. The repo is shared by a Mac, a WSL box
+# and a Windows PC with different homes, so such a path silently breaks the
+# other machines.
 command -v jq >/dev/null || exit 0
 
 input="$(cat)"
@@ -33,7 +34,7 @@ hits="$("$repo/scripts/home-paths.sh" <<<"$new")"
 
 {
   echo "Blocked: absolute home path in $file: $(echo $hits)"
-  echo "This repo is stowed on a Mac and a WSL box with different homes."
+  echo "This repo is linked on a Mac, a WSL box and a Windows PC with different homes."
   echo "Use \$HOME in shell and settings.json, ~ in .gitconfig (see AGENTS.md)."
 } >&2
 exit 2

@@ -1,7 +1,8 @@
 # dotfiles
 
 Shell, git, terminal and AI-agent configs for **macOS** and **Linux/WSL**,
-managed with [GNU Stow](https://www.gnu.org/software/stow/).
+managed with [GNU Stow](https://www.gnu.org/software/stow/), plus the git and
+AI-agent configs on **native Windows**.
 
 <img width="1470" height="828" alt="Terminal setup screenshot" src="https://github.com/user-attachments/assets/216243d1-fdcc-4cd8-b326-4ca4f1294876" />
 
@@ -39,10 +40,29 @@ On first install, the script copies `codex-config.toml` to `~/.codex/config.toml
 To add a file later, put it in a package at its `$HOME`-relative path and run
 `stow -t "$HOME" --restow <package>`.
 
+### Windows
+
+Turn on Developer Mode (Settings > System > For developers) so files can be
+symlinked without an elevated shell, then in PowerShell:
+
+```powershell
+git clone https://github.com/hyamero/dotfiles.git ~/dotfiles
+powershell -ExecutionPolicy Bypass -File ~/dotfiles/install.ps1
+```
+
+`install.ps1` installs Git for Windows, `jq` and `lefthook` with winget if
+they're missing, and symlinks every tracked file of `git`, `claude`, `codex`
+and `agents` into `%USERPROFILE%`, backing up conflicts as `*.pre-stow`. It
+moves the `[user]` of a backed-up `.gitconfig` into `~/.gitconfig.local`, then
+links skills, restores Claude plugins and installs the pre-commit hook, like
+`install.sh`. Claude Code runs hooks and the status line in Git Bash on
+Windows, so the `claude` package needs no Windows-specific copy. `zsh`, `rex`
+and `ghostty` are not installed. Re-run the script after adding a file.
+
 ## Making it your own
 
-- Set your git identity in `~/.gitconfig.local` (`install.sh` prints the
-  commands). The tracked `.gitconfig` has none and signs commits with SSH.
+- Set your git identity in `~/.gitconfig.local` (`install.sh` and
+  `install.ps1` print the commands). The tracked `.gitconfig` has none and signs commits with SSH.
 - Trim `Brewfile` and `claude-plugins.list` to what you use.
 - Keep secrets and per-machine settings in `~/.zshrc.local` and
   `~/.gitconfig.local`; both are sourced when present and never tracked.
