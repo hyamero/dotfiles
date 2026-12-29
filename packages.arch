@@ -1,0 +1,22 @@
+# pacman packages for Arch-based distros (CachyOS), one per line.
+# Tools missing from the repos are in mise/.config/mise/config.toml.
+actionlint
+biome
+btop
+docker
+docker-buildx
+docker-compose
+fzf
+github-cli
+go
+jq
+lazygit
+libnotify
+mise
+mosh
+rustup
+stow
+tmux
+uv
+zed
+zsh

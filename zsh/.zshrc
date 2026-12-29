@@ -18,7 +18,9 @@ zstyle ':omz:plugins:nvm' lazy yes
 plugins=(git fzf z zsh-autosuggestions zsh-syntax-highlighting nvm npm bun)
 source $ZSH/oh-my-zsh.sh
 
-alias lg="lazygitrs"
+if command -v lazygitrs >/dev/null 2>&1; then alias lg="lazygitrs"; else alias lg="lazygit"; fi
+# Arch renames Zed's CLI to avoid a clash with the ZFS event daemon.
+if command -v zeditor >/dev/null 2>&1; then alias zed="zeditor"; fi
 
 # pnpm
 export PNPM_HOME="$HOME/.local/share/pnpm"
@@ -43,6 +45,14 @@ if [[ -n $NVM_DIR && -r $NVM_DIR/alias/default ]]; then
   _nvm_bins=($NVM_DIR/versions/node/v$(<$NVM_DIR/alias/default){,.*}/bin(N/nOn))
   (( $#_nvm_bins )) && path=($_nvm_bins[1] $path)
   unset _nvm_bins
+fi
+
+# Go and Cargo binaries, plus rust-analyzer, which Arch's rustup keeps apart.
+path+=($HOME/go/bin(N/) $HOME/.cargo/bin(N/) /usr/lib/rustup/bin(N/))
+
+# mise manages Node, pnpm and Bun on Arch. Must run after all PATH edits above.
+if [[ -r /etc/arch-release ]] && command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
 fi
 
 # WSL: a shell launched from the Windows side (`wsl` in PowerShell, an editor's

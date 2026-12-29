@@ -1,9 +1,9 @@
 # dotfiles
 
-GNU Stow–managed dotfiles, shared between a **Mac**, a **WSL (Ubuntu)** box and
-a **native Windows** PC.
-Each top-level dir (`zsh/`, `git/`, `claude/`, `codex/`, `agents/`, `rex/`, `ghostty/`)
-is a stow *package* mirroring `$HOME`; stow symlinks its contents into place.
+GNU Stow–managed dotfiles, shared between a **Mac**, a **WSL (Ubuntu)** box, a
+**CachyOS (Arch)** desktop and a **native Windows** PC.
+Each top-level dir (`zsh/`, `git/`, `claude/`, `codex/`, `agents/`, `rex/`, `ghostty/`,
+`mise/`) is a stow *package* mirroring `$HOME`; stow symlinks its contents into place.
 On Windows, `install.ps1` links the tracked files of `git`, `claude`, `codex`
 and `agents` instead.
 See README.md for install; the gotchas below cover the cross-platform details.
@@ -23,6 +23,11 @@ See README.md for install; the gotchas below cover the cross-platform details.
   `/home/linuxbrew/.linuxbrew`). `.zprofile`, `.zshrc` and `install.sh` each
   probe for both; don't collapse them back to one path. `.zshrc` needs its own
   probe because non-login shells never source `.zprofile`.
+- **CachyOS uses pacman and mise, not Homebrew and nvm.** `install.sh` branches
+  on `command -v pacman`: packages come from `packages.arch`, and Node, pnpm, Bun
+  and tools missing from the repos come from the `mise` package, which is stowed
+  only there. `mise use -g` writes through that symlink into this repo. A tool
+  added to `Brewfile` needs adding to one of the two as well.
 - **Casks belong in `Brewfile.macos`, not `Brewfile`.** Linux brew has no cask
   support and one `cask` line aborts the *entire* `brew bundle` run. Note that
   `brew bundle dump` writes a single flat file — run it on the Mac and move the
@@ -47,7 +52,8 @@ See README.md for install; the gotchas below cover the cross-platform details.
   out of the public repo so a fork can't commit as me. Credential helpers in particular embed an absolute `gh`
   path, so they must never land in the tracked file.
 - **Repo is NOT under `$HOME`** (`~/documents/projects/personal/dotfiles` on the
-  Mac and on Windows, `~/projects/personal/dotfiles` on WSL).
+  Mac and on Windows, `~/projects/personal/dotfiles` on WSL,
+  `~/Documents/projects/personal/dotfiles` on CachyOS).
   Every `stow` command MUST pass `-t "$HOME"`, e.g. `stow -t "$HOME" --restow claude`.
   Without it, stow targets the repo's parent dir.
 - **`~/.claude/skills` is untracked glue — never track it.** It's a real dir of

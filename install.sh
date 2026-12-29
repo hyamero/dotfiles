@@ -10,34 +10,50 @@ if [ "$(uname -s)" = "Darwin" ]; then
   PACKAGES+=(rex ghostty)
 fi
 
-# 1. Homebrew. Install prefix differs per platform: /opt/homebrew on Apple
-#    Silicon, /home/linuxbrew/.linuxbrew on Linux/WSL. The installer does not
-#    put brew on PATH for the current shell, so source shellenv from whichever
-#    prefix it created.
-if ! command -v brew >/dev/null 2>&1; then
-  NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  for prefix in /opt/homebrew /home/linuxbrew/.linuxbrew; do
-    if [ -x "$prefix/bin/brew" ]; then eval "$("$prefix/bin/brew" shellenv)"; break; fi
-  done
+# Arch-based distros (CachyOS) use pacman and mise in place of Homebrew and nvm.
+ARCH=0
+if command -v pacman >/dev/null 2>&1; then
+  ARCH=1
+  PACKAGES+=(mise)
 fi
 
-# 2. Packages (includes stow). Casks are macOS-only and abort the whole bundle
-#    run on Linux, so they live in a separate Brewfile.macos.
-#    A failed formula (flaky download, a tap Linux brew won't trust yet) must
-#    not stop the steps below: they only need stow, which is checked for here.
-bundle() {
-  brew bundle --file="$1" \
-    || echo "warning: brew bundle left $(basename "$1") incomplete; fix the failures above and re-run" >&2
-}
-bundle "$DOTFILES_DIR/Brewfile"
-if [ "$(uname -s)" = "Darwin" ] && [ -f "$DOTFILES_DIR/Brewfile.macos" ]; then
-  bundle "$DOTFILES_DIR/Brewfile.macos"
+if [ "$ARCH" = 1 ]; then
+  # pacman -T prints only what is missing, so a re-run needs no sudo.
+  mapfile -t missing < <(grep -vE '^[[:space:]]*(#|$)' "$DOTFILES_DIR/packages.arch" | xargs pacman -T || true)
+  if [ "${#missing[@]}" -gt 0 ]; then
+    # -Syu, not -S: Arch does not support partial upgrades.
+    sudo pacman -Syu --needed "${missing[@]}"
+  fi
+else
+  # 1. Homebrew. Install prefix differs per platform: /opt/homebrew on Apple
+  #    Silicon, /home/linuxbrew/.linuxbrew on Linux/WSL. The installer does not
+  #    put brew on PATH for the current shell, so source shellenv from whichever
+  #    prefix it created.
+  if ! command -v brew >/dev/null 2>&1; then
+    NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    for prefix in /opt/homebrew /home/linuxbrew/.linuxbrew; do
+      if [ -x "$prefix/bin/brew" ]; then eval "$("$prefix/bin/brew" shellenv)"; break; fi
+    done
+  fi
+
+  # 2. Packages (includes stow). Casks are macOS-only and abort the whole bundle
+  #    run on Linux, so they live in a separate Brewfile.macos.
+  #    A failed formula (flaky download, a tap Linux brew won't trust yet) must
+  #    not stop the steps below: they only need stow, which is checked for here.
+  bundle() {
+    brew bundle --file="$1" \
+      || echo "warning: brew bundle left $(basename "$1") incomplete; fix the failures above and re-run" >&2
+  }
+  bundle "$DOTFILES_DIR/Brewfile"
+  if [ "$(uname -s)" = "Darwin" ] && [ -f "$DOTFILES_DIR/Brewfile.macos" ]; then
+    bundle "$DOTFILES_DIR/Brewfile.macos"
+  fi
 fi
 command -v stow >/dev/null 2>&1 || { echo "error: stow is not installed; cannot continue" >&2; exit 1; }
 
 # nvm keeps installed Node versions in $NVM_DIR. Without ~/.nvm the Oh My Zsh
 # plugin falls back to the Homebrew keg, which `brew upgrade nvm` wipes.
-mkdir -p "$HOME/.nvm"
+[ "$ARCH" = 1 ] || mkdir -p "$HOME/.nvm"
 
 # 2b. Oh My Zsh and the custom plugins .zshrc loads; without them every new
 #     shell errors out. --keep-zshrc stops the installer replacing the stowed
@@ -74,13 +90,18 @@ backup_conflicts() {
 # Pre-create so stow links files into these rather than folding the whole dir
 # into the repo, where Rex would then drop its runtime state and git its
 # credentials file.
-mkdir -p "$HOME/.claude/hooks" "$HOME/.codex" "$HOME/.config/rex" "$HOME/.config/git"
+mkdir -p "$HOME/.claude/hooks" "$HOME/.codex" "$HOME/.config/rex" "$HOME/.config/git" "$HOME/.config/mise"
 
 for pkg in "${PACKAGES[@]}"; do
   backup_conflicts "$pkg"
   stow -d "$DOTFILES_DIR" -t "$HOME" --restow "$pkg"
   echo "stowed: $pkg"
 done
+
+if [ "$ARCH" = 1 ]; then
+  mise install || echo "warning: mise left some tools uninstalled; re-run 'mise install'" >&2
+  eval "$(mise env -s bash)"
+fi
 
 # Codex clients add machine-specific settings to config.toml as they run.
 # Seed a local copy on first install and leave existing configs in place.

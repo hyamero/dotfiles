@@ -1,0 +1,7 @@
+[tools]
+bun = "latest"
+lefthook = "latest"
+node = "lts"
+pnpm = "latest"
+supabase = "latest"
+turso = "latest"
