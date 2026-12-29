@@ -40,6 +40,8 @@ case "$(uname -s)" in
   Darwin)
     # Pass text as argv so quotes in the message can't break the AppleScript.
     osascript -e 'on run a' -e 'display notification (item 2 of a) with title (item 1 of a) sound name "Glass"' -e 'end run' "$title" "$body" ;;
+  Linux)
+    command -v notify-send >/dev/null && notify-send --app-name="Claude Code" -- "$title" "$body" ;;
   MINGW* | MSYS* | CYGWIN*)
     # Native Windows, where Claude Code runs hooks in Git Bash. A WinRT toast
     # posted under Windows PowerShell's app id, which every install registers.

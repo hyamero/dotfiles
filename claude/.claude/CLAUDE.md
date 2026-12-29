@@ -62,6 +62,7 @@ owns your terminal work:
 - **Sibling agents** (extra Claude sessions beyond the one a worktree's task is
   handed to) need my OK first: each spends real tokens.
 - **Notify me** when a task that ran for minutes finishes:
-  `osascript -e 'display notification "<one line>" with title "<title>" sound name "Glass"'`.
+  `osascript -e 'display notification "<one line>" with title "<title>" sound name "Glass"'`
+  on macOS, `notify-send "<title>" "<one line>"` on Linux.
   A hook already notifies me when you're blocked on my input (a question, a
   permission prompt, an idle turn), so don't send a second one for that.
