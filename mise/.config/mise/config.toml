@@ -2,6 +2,7 @@
 bun = "latest"
 lefthook = "latest"
 node = "lts"
+"npm:agent-desktop" = "latest"
 pnpm = "latest"
 supabase = "latest"
 turso = "latest"
